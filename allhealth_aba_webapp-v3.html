@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AllHealth Session Data Web App — Michael Crippen III</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #1f2937;
+      margin: 0;
+      padding: 0 0 3.5rem 0;
+    }
+    .app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 1.15rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+    .app-header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .app-title-group h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .app-title-group p {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.82rem;
+      color: #dbeafe;
+    }
+    .top-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: inherit;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.05s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-pdf {
+      background-color: #ffffff;
+      color: #1e3a8a;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+    }
+    .btn-pdf:hover:not(:disabled) {
+      background-color: #eff6ff;
+    }
+    .btn-copy-all {
+      background-color: #0d9488;
+      color: #ffffff;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+    }
+    .btn-copy-all:hover:not(:disabled) {
+      background-color: #0f766e;
+    }
+    .btn-undo-global {
+      background-color: #f59e0b;
+      color: #ffffff;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+    }
+    .btn-undo-global:hover:not(:disabled) {
+      background-color: #d97706;
+    }
+    .btn-reset-all {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.86rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-reset-all:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .page-wrapper {
+      width: 100%;
+      max-width: 920px;
+      margin: 1.5rem auto 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    /* Quick Category Jump Bar */
+    .quick-nav {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .quick-nav-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #475569;
+      margin-right: 0.25rem;
+    }
+    .jump-pill {
+      background-color: #f1f5f9;
+      color: #1e293b;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+    .jump-pill:hover {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+
+    /* Session Metadata Card */
+    .session-meta-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    .clinic-banner {
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 0.7rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .clinic-banner h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: #1e3a8a;
+      letter-spacing: 0.02em;
+    }
+    .clinic-banner .clinic-sub {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-top: 0.15rem;
+    }
+    .save-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #065f46;
+      background-color: #d1fae5;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem 1rem;
+      font-size: 0.86rem;
+    }
+    .meta-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .meta-field label {
+      font-weight: 700;
+      color: #374151;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    .meta-field input {
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      background-color: #f9fafb;
+      color: #111827;
+    }
+    .meta-field input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: #ffffff;
+    }
+
+    .category-section {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #ffffff;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      border-left: 5px solid #1e40af;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .category-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 240px;
+    }
+    .btn-dropdown {
+      background-color: #dbeafe;
+      color: #1e3a8a;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-dropdown:hover {
+      background-color: #bfdbfe;
+    }
+    .category-name {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .category-badge {
+      background-color: #f1f5f9;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+    .category-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-add-target {
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.84rem;
+    }
+    .btn-add-target:hover {
+      background-color: #1d4ed8;
+    }
+    .btn-remove-category {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.84rem;
+      border: 1px solid #fca5a5;
+    }
+    .btn-remove-category:hover {
+      background-color: #fecaca;
+    }
+    .category-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+    .category-body.collapsed {
+      display: none;
+    }
+    .card {
+      background: #ffffff;
+      padding: 1.3rem 1.45rem;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+    .goal-box {
+      background-color: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+      line-height: 1.4;
+    }
+    .goal-label {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.74rem;
+      letter-spacing: 0.03em;
+      display: block;
+      margin-bottom: 0.15rem;
+      color: #1d4ed8;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.05rem;
+    }
+    .title-input {
+      flex: 1;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.5rem 0.8rem;
+      background-color: #f9fafb;
+    }
+    .title-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background-color: #ffffff;
+    }
+    .btn-delete-target {
+      background-color: #f3f4f6;
+      color: #4b5563;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    .btn-delete-target:hover {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .controls button {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      font-size: 1.05rem;
+    }
+    .btn-plus {
+      background-color: #10b981;
+      color: white;
+    }
+    .btn-plus:hover {
+      background-color: #059669;
+    }
+    .btn-minus {
+      background-color: #ef4444;
+      color: white;
+    }
+    .btn-minus:hover {
+      background-color: #dc2626;
+    }
+    .table-wrapper {
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+    table.trial-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 560px;
+    }
+    table.trial-table th, table.trial-table td {
+      border: 1px solid #d1d5db;
+      padding: 0.6rem 0.25rem;
+      text-align: center;
+      height: 40px;
+    }
+    table.trial-table th {
+      background-color: #f9fafb;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+    }
+    td.trial-cell {
+      font-size: 1.18rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    td.trial-cell:hover {
+      background-color: #f3f4f6;
+    }
+    table.step-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+    table.step-table th, table.step-table td {
+      border: 1px solid #d1d5db;
+      padding: 0.55rem 0.8rem;
+    }
+    table.step-table th {
+      background-color: #f9fafb;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #374151;
+      text-align: left;
+    }
+    .step-btn-group {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .step-btn {
+      padding: 0.3rem 0.8rem;
+      font-size: 0.92rem;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background-color: #f9fafb;
+      color: #374151;
+    }
+    .step-btn.active-plus {
+      background-color: #10b981;
+      color: #ffffff;
+      border-color: #10b981;
+    }
+    .step-btn.active-minus {
+      background-color: #ef4444;
+      color: #ffffff;
+      border-color: #ef4444;
+    }
+
+    /* Behavior Reduction Controls matching PDF */
+    .behavior-panel {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .behavior-metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+    .metric-box {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .metric-box strong {
+      color: #111827;
+    }
+    .metric-input-sm {
+      width: 64px;
+      padding: 0.3rem 0.45rem;
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-freq-plus {
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.88rem;
+    }
+    .btn-freq-plus:hover {
+      background-color: #1d4ed8;
+    }
+    .bip-inline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 0.9rem;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+    }
+    .bip-select {
+      padding: 0.3rem 0.55rem;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      background-color: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .bip-narrative-preview {
+      background-color: #ffffff;
+      border-left: 3px solid #0f766e;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #1f2937;
+      line-height: 1.45;
+    }
+
+    .mark-plus {
+      color: #059669;
+    }
+    .mark-minus {
+      color: #dc2626;
+    }
+    tfoot td {
+      background-color: #f3f4f6;
+      font-weight: 700;
+      font-size: 1.02rem;
+      text-align: left;
+      padding-left: 0.8rem;
+    }
+    .total-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-right: 0.8rem;
+    }
+    .footer-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .footer-actions button {
+      flex: 1;
+      font-size: 0.92rem;
+      padding: 0.65rem;
+    }
+    .btn-undo {
+      background-color: #f59e0b;
+      color: white;
+    }
+    .btn-undo:hover {
+      background-color: #d97706;
+    }
+    .btn-reset {
+      background-color: #6b7280;
+      color: white;
+    }
+    .btn-reset:hover {
+      background-color: #4b5563;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      background: #ffffff;
+      border-radius: 12px;
+      color: #4b5563;
+    }
+
+    /* Bottom RBT and BCBA Signatures Card matching Google Doc */
+    .signatures-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    .signatures-card h3 {
+      margin: 0 0 1.25rem 0;
+      font-size: 1rem;
+      color: #1e3a8a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.5rem;
+    }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem 2rem;
+    }
+    .sig-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .sig-line-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid #374151;
+      border-radius: 0;
+      padding: 0.45rem 0.25rem;
+      font-family: "Brush Script MT", "Segoe Script", cursive, sans-serif;
+      font-size: 1.35rem;
+      color: #111827;
+      background: #f8fafc;
+    }
+    .sig-line-input:focus {
+      outline: none;
+      border-bottom-color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .sig-role-input {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.38rem 0.55rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #374151;
+      background: #ffffff;
+    }
+    .sig-caption {
+      font-size: 0.75rem;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+        padding: 0;
+        font-size: 10.5pt;
+        color: #000000;
+      }
+      .app-header, .quick-nav, .btn-dropdown, .btn-add-target, .btn-remove-category,
+      .btn-delete-target, .controls, .footer-actions, .btn-freq-plus {
+        display: none !important;
+      }
+      .page-wrapper {
+        max-width: 100%;
+        margin-top: 0;
+        gap: 0.9rem;
+      }
+      .category-body.collapsed {
+        display: flex !important;
+      }
+      .category-section {
+        background: #ffffff;
+        border: 1px solid #9ca3af;
+        padding: 0.75rem;
+        break-inside: avoid;
+      }
+      .card, .signatures-card {
+        box-shadow: none;
+        border: 1px solid #d1d5db;
+        padding: 0.85rem 1rem;
+        break-inside: avoid;
+      }
+      .title-input, .meta-field input, .sig-role-input {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+      .sig-line-input {
+        background: transparent;
+        border-bottom: 1.5px solid #111827;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header-inner">
+    <div class="app-title-group">
+      <h1>AllHealth ABA Session Data Web App</h1>
+      <p>Michael Crippen III &bull; Auto-saves locally &bull; Categories, BIP dropdowns &amp; PDF export</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-pdf" onclick="saveAsPdf()">Save as PDF</button>
+      <button type="button" class="btn-copy-all" id="copy-btn" onclick="copySummary()">Copy Summary</button>
+      <button type="button" class="btn-undo-global" id="undo-global-btn" onclick="undoGlobalAction()" disabled title="Undo last action across the tracker">Undo</button>
+      <button type="button" class="btn-reset-all" id="reset-all-btn" onclick="resetAll()">Reset All</button>
+    </div>
+  </div>
+</header>
+
+<div class="page-wrapper">
+  <div class="quick-nav" id="quick-nav">
+    <span class="quick-nav-label">Jump to Category:</span>
+  </div>
+
+  <div class="session-meta-card">
+    <div class="clinic-banner">
+      <div>
+        <h2>ALLHEALTH DIAGNOSTIC &amp; TREATMENT CENTER</h2>
+        <div class="clinic-sub">1100 Coney Island Avenue, Suite 2, Brooklyn, NY 11230 &bull; Tel: (718) 942-4944 &bull; Fax: 718-841-7706</div>
+      </div>
+      <span class="save-badge" id="save-status">Auto-Saved</span>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-field">
+        <label>Client Name / D.O.B. / Diagnosis</label>
+        <input type="text" id="meta-client" value="Michael Crippen III (DOB: 07/03/2018 | F84.0)" oninput="persistState()" />
+      </div>
+      <div class="meta-field">
+        <label>Provider (BT) &amp; Supervising BCBA</label>
+        <input type="text" id="meta-provider" value="Javohir Tohirov, BT | Tzarina Maratita, BCBA, LBA" oninput="persistState()" />
+      </div>
+      <div class="meta-field">
+        <label>Session Date &amp; Time</label>
+        <input type="text" id="meta-datetime" value="Dec 16, 2026 | 5:30 pm – 7:00 pm" oninput="persistState()" />
+      </div>
+      <div class="meta-field">
+        <label>Place of Service &amp; Participants</label>
+        <input type="text" id="meta-place" value="Clinic | RBT, Client, Peer" oninput="persistState()" />
+      </div>
+    </div>
+  </div>
+
+  <div id="categories-container" style="display: flex; flex-direction: column; gap: 1.4rem;">
+    <!-- Categories and targets render here -->
+  </div>
+
+  <!-- Bottom RBT and BCBA Signatures matching Google Doc -->
+  <div class="signatures-card">
+    <h3>Provider &amp; Supervising BCBA Signatures</h3>
+    <div class="sig-grid">
+      <div class="sig-block">
+        <span class="sig-caption">RBT / Behavior Technician Signature</span>
+        <input type="text" id="sig-rbt-line" class="sig-line-input" value="Javohir Tohirov" placeholder="Type or sign RBT name..." oninput="persistState()" />
+        <input type="text" id="sig-rbt-label" class="sig-role-input" value="Javohir Tohirov, RBT / BT" oninput="persistState()" />
+      </div>
+      <div class="sig-block">
+        <span class="sig-caption">Supervising BCBA Signature</span>
+        <input type="text" id="sig-bcba-line" class="sig-line-input" value="Tzarina Maratita" placeholder="Type or sign BCBA name..." oninput="persistState()" />
+        <input type="text" id="sig-bcba-label" class="sig-role-input" value="Tzarina Maratita, BCBA, LBA" oninput="persistState()" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COLS = 10;
+  const MIN_ROWS = 2;
+  const STORAGE_KEY = "allhealth_michael_aba_webapp_v3";
+  const MAX_HISTORY = 50;
+  const INITIAL_CATEGORIES = [
+  {
+    "category": "Language and Communication Goals",
+    "items": [
+      {
+        "goal": "Michael will independently request for 10 preferred items and activities through vocalizations, PECS, or sign per session.",
+        "target": "Michael requests for 1 preferred item (prompt).",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will exhibit choice-making when presented with 2 different items or activities to engage in through vocalizations or gestures.",
+        "target": "Michael will make a choice when presented with 2 items to play with (prompt).",
+        "type": "trials"
+      },
+      {
+        "goal": "Carter will independently request for 5 preferred items and activities through vocalizations, PECS, or sign per session.",
+        "target": "Michael requests for 1 item/activity from the BT through words or gestures. (Prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will exhibit choice-making by making a vocalization or gesture when presented with 1 item and asked, \u201cDo you want ___?\u201d",
+        "target": "Michael indicates YES or NO when asked, \u201cDo you want __?\u201d (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will identify 5 different activities (E.g., play, break, art, blocks, song) when presented through vocalizations or gestures.",
+        "target": "Michael identifies 5 different activities (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will independently identify 5 different body parts when asked, \u201cWhere\u2019s your ___ (E.g., Nose).\u201d",
+        "target": "Michael identifies nose (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will independently identify 5 different body parts when asked, \u201cWhere\u2019s your ___ (E.g., Nose).\u201d",
+        "target": "Michael identifies ears (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will independently identify 5 different body parts when asked, \u201cWhere\u2019s your ___ (E.g., Nose).\u201d",
+        "target": "Michael identifies mouth (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will identify independently 10 different common items (E.g., shapes, letters, chair, table) when shown.",
+        "target": "Michael identifies a triangle (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will identify independently 10 different common items (E.g., shapes, letters, chair, table) when shown.",
+        "target": "Michael identifies a book (prompt)",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will independently follow 5 different 2-step instructions when requested.",
+        "target": "Michael follows 2-step instructions (prompt)",
+        "type": "trials"
+      }
+    ]
+  },
+  {
+    "category": "Social Goals",
+    "items": [
+      {
+        "goal": "Michael will independently respond to greetings when given from familiar adults and peers through words or gestures.",
+        "target": "Michael responds to a greeting through words or gestures (prompt).",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will independently respond to High-5s when given from familiar adults and peers by touching their hand with his hand.",
+        "target": "Michael responds to the BT\u2019s High-5 (prompt).",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will expand his play skills by engaging in at least 3 different toys or activities per session for a minimum of 2 minutes each.",
+        "target": "Michael engages in an activity for at least 30 seconds with or without the BT.",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will engage in interactive play with at least one peer for a minimum of 2 minutes per session with minimal prompts.",
+        "target": "Michael engages in 1 interactive play with the BT 30 seconds.",
+        "type": "trials"
+      },
+      {
+        "goal": "Michael will engage in parallel play with at least one peer for a minimum of 3 minutes per session with minimal prompts.",
+        "target": "Michael engages in parallel play with the BT for 1 minute.",
+        "type": "trials"
+      }
+    ]
+  },
+  {
+    "category": "Functional Goals",
+    "items": [
+      {
+        "goal": "Carter will independently complete the steps to washing his hands before eating meals and after toileting routines without engaging in challenging behaviors.",
+        "target": "Michael completes a handwashing routine (prompt).",
+        "type": "task_analysis",
+        "steps": [
+          "Michael goes in front of the sink",
+          "Turns on faucet",
+          "Wets hands",
+          "Pumps soap onto hand",
+          "Rub hands together",
+          "Puts hands under the water",
+          "Rinses off all soap from hands",
+          "Turns off faucet",
+          "Dries hands",
+          "Throws paper towel in garbage"
+        ]
+      }
+    ]
+  },
+  {
+    "category": "Functionally Equivalent Replacement Behaviors Goals",
+    "items": [
+      {
+        "goal": "Functionally Equivalent Replacement Behaviors (FERB) \u2014 Functional Communication & Alternative Replacement Response",
+        "target": "Michael functionally communicates needs / engages in alternative replacement behavior (prompt)",
+        "type": "trials"
+      }
+    ]
+  },
+  {
+    "category": "Behavior Reduction Goals",
+    "items": [
+      {
+        "goal": "Target Behavior: Tantrums",
+        "target": "Tantrums",
+        "type": "behavior_reduction",
+        "hasDuration": true,
+        "bipDescription": "A Behavior Intervention Plan (BIP) {bipStatus} implemented. Reactive strategies in the BIP were implemented {reactiveCount} times to address each instance of the behavior that consisted of response blocking, using short and firm statements during interactions, and prompting child to functionally communicate. The child responded to the reactive strategies by engaging in a different activity and functionally communicating needs {respondedCount} times."
+      },
+      {
+        "goal": "Target Behavior: Elopement",
+        "target": "Elopement",
+        "type": "behavior_reduction",
+        "hasDuration": false,
+        "bipDescription": "A Behavior Intervention Plan (BIP) {bipStatus} implemented. Reactive strategies in the BIP were implemented {reactiveCount} times to address each instance of the behavior that consisted of re-direction, minimizing attention given, and prompting child to functionally communicate. The child responded to the reactive strategies by engaging in a different activity and functionally communicating needs {respondedCount} times."
+      },
+      {
+        "goal": "Target Behavior: SIB",
+        "target": "SIB",
+        "type": "behavior_reduction",
+        "hasDuration": false,
+        "bipDescription": "A Behavior Intervention Plan (BIP) {bipStatus} implemented. Reactive strategies in the BIP were implemented {reactiveCount} times to address each instance of the behavior that consisted of re-direction, minimizing attention given, and prompting child to functionally communicate. The child responded to the reactive strategies by engaging in a different activity and functionally communicating needs {respondedCount} times."
+      },
+      {
+        "goal": "Target Behavior: Stereotypy",
+        "target": "Stereotypy",
+        "type": "behavior_reduction",
+        "hasDuration": false,
+        "bipDescription": "A Behavior Intervention Plan (BIP) {bipStatus} implemented. Reactive strategies in the BIP were implemented {reactiveCount} times to address each instance of the behavior that consisted of re-direction, minimizing attention given, and prompting child to functionally communicate. The child responded to the reactive strategies by engaging in a different activity and functionally communicating needs {respondedCount} times."
+      }
+    ]
+  }
+];
+
+  let nextCatId = 1;
+  let nextItemId = 1;
+  let undoHistory = [];
+
+  function buildInitialCategories() {
+    nextCatId = 1;
+    nextItemId = 1;
+    return INITIAL_CATEGORIES.map(cat => ({
+      id: nextCatId++,
+      name: cat.category,
+      isOpen: true,
+      items: cat.items.map(item => ({
+        id: nextItemId++,
+        goal: item.goal,
+        title: item.target,
+        type: item.type || "trials",
+        hasDuration: Boolean(item.hasDuration),
+        durationMin: 0,
+        durationSec: 0,
+        frequency: 0,
+        bipStatus: "was not",
+        reactiveCount: 0,
+        respondedCount: 0,
+        bipDescription: item.bipDescription || "",
+        trials: [],
+        steps: item.steps ? item.steps.map(s => ({ label: s, status: null })) : []
+      }))
+    }));
+  }
+
+  let categories = buildInitialCategories();
+
+  function captureSnapshot() {
+    const snapshot = {
+      meta: {
+        client: document.getElementById("meta-client")?.value || "",
+        provider: document.getElementById("meta-provider")?.value || "",
+        datetime: document.getElementById("meta-datetime")?.value || "",
+        place: document.getElementById("meta-place")?.value || ""
+      },
+      signatures: {
+        rbtLine: document.getElementById("sig-rbt-line")?.value || "",
+        rbtLabel: document.getElementById("sig-rbt-label")?.value || "",
+        bcbaLine: document.getElementById("sig-bcba-line")?.value || "",
+        bcbaLabel: document.getElementById("sig-bcba-label")?.value || ""
+      },
+      categories: JSON.parse(JSON.stringify(categories))
+    };
+    undoHistory.push(snapshot);
+    if (undoHistory.length > MAX_HISTORY) {
+      undoHistory.shift();
+    }
+    updateUndoButtonState();
+  }
+
+  function updateUndoButtonState() {
+    const btn = document.getElementById("undo-global-btn");
+    if (btn) {
+      btn.disabled = undoHistory.length === 0;
+      btn.title = undoHistory.length > 0
+        ? `Undo last action (${undoHistory.length} step${undoHistory.length === 1 ? "" : "s"} available)`
+        : "No actions to undo";
+    }
+  }
+
+  function undoGlobalAction() {
+    if (undoHistory.length === 0) return;
+    const prev = undoHistory.pop();
+    categories = JSON.parse(JSON.stringify(prev.categories));
+
+    let maxCat = 0;
+    let maxItem = 0;
+    categories.forEach(c => {
+      if (c.id > maxCat) maxCat = c.id;
+      (c.items || []).forEach(it => {
+        if (it.id > maxItem) maxItem = it.id;
+      });
+    });
+    nextCatId = maxCat + 1;
+    nextItemId = maxItem + 1;
+
+    if (prev.meta) {
+      if (document.getElementById("meta-client")) document.getElementById("meta-client").value = prev.meta.client || "";
+      if (document.getElementById("meta-provider")) document.getElementById("meta-provider").value = prev.meta.provider || "";
+      if (document.getElementById("meta-datetime")) document.getElementById("meta-datetime").value = prev.meta.datetime || "";
+      if (document.getElementById("meta-place")) document.getElementById("meta-place").value = prev.meta.place || "";
+    }
+    if (prev.signatures) {
+      if (document.getElementById("sig-rbt-line")) document.getElementById("sig-rbt-line").value = prev.signatures.rbtLine || "";
+      if (document.getElementById("sig-rbt-label")) document.getElementById("sig-rbt-label").value = prev.signatures.rbtLabel || "";
+      if (document.getElementById("sig-bcba-line")) document.getElementById("sig-bcba-line").value = prev.signatures.bcbaLine || "";
+      if (document.getElementById("sig-bcba-label")) document.getElementById("sig-bcba-label").value = prev.signatures.bcbaLabel || "";
+    }
+
+    renderAll();
+    updateUndoButtonState();
+
+    const btn = document.getElementById("undo-global-btn");
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = "Undone";
+      setTimeout(() => { btn.textContent = orig; }, 1200);
+    }
+  }
+
+  function persistState() {
+    try {
+      const payload = {
+        meta: {
+          client: document.getElementById("meta-client")?.value || "",
+          provider: document.getElementById("meta-provider")?.value || "",
+          datetime: document.getElementById("meta-datetime")?.value || "",
+          place: document.getElementById("meta-place")?.value || ""
+        },
+        signatures: {
+          rbtLine: document.getElementById("sig-rbt-line")?.value || "",
+          rbtLabel: document.getElementById("sig-rbt-label")?.value || "",
+          bcbaLine: document.getElementById("sig-bcba-line")?.value || "",
+          bcbaLabel: document.getElementById("sig-bcba-label")?.value || ""
+        },
+        categories
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      const badge = document.getElementById("save-status");
+      if (badge) badge.textContent = "Auto-Saved";
+    } catch (e) {
+      // Ignore storage quota/private mode errors
+    }
+  }
+
+  function restoreState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+        categories = parsed.categories;
+        let maxCat = 0;
+        let maxItem = 0;
+        categories.forEach(c => {
+          if (c.id > maxCat) maxCat = c.id;
+          (c.items || []).forEach(it => {
+            if (it.id > maxItem) maxItem = it.id;
+          });
+        });
+        nextCatId = maxCat + 1;
+        nextItemId = maxItem + 1;
+      }
+      if (parsed.meta) {
+        if (parsed.meta.client && document.getElementById("meta-client")) document.getElementById("meta-client").value = parsed.meta.client;
+        if (parsed.meta.provider && document.getElementById("meta-provider")) document.getElementById("meta-provider").value = parsed.meta.provider;
+        if (parsed.meta.datetime && document.getElementById("meta-datetime")) document.getElementById("meta-datetime").value = parsed.meta.datetime;
+        if (parsed.meta.place && document.getElementById("meta-place")) document.getElementById("meta-place").value = parsed.meta.place;
+      }
+      if (parsed.signatures) {
+        if (parsed.signatures.rbtLine !== undefined && document.getElementById("sig-rbt-line")) document.getElementById("sig-rbt-line").value = parsed.signatures.rbtLine;
+        if (parsed.signatures.rbtLabel !== undefined && document.getElementById("sig-rbt-label")) document.getElementById("sig-rbt-label").value = parsed.signatures.rbtLabel;
+        if (parsed.signatures.bcbaLine !== undefined && document.getElementById("sig-bcba-line")) document.getElementById("sig-bcba-line").value = parsed.signatures.bcbaLine;
+        if (parsed.signatures.bcbaLabel !== undefined && document.getElementById("sig-bcba-label")) document.getElementById("sig-bcba-label").value = parsed.signatures.bcbaLabel;
+      }
+    } catch (e) {
+      // Fall back to default state
+    }
+  }
+
+  function saveAsPdf() {
+    categories.forEach(c => c.isOpen = true);
+    renderAll();
+    window.print();
+  }
+
+  function jumpToCategory(catId) {
+    const cat = categories.find(c => c.id === catId);
+    if (cat) cat.isOpen = true;
+    renderAll();
+    const el = document.getElementById(`cat-section-${catId}`);
+    if (el) {
+      const headerOffset = 82;
+      const y = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  }
+
+  function toggleCategory(catId) {
+    const cat = categories.find(c => c.id === catId);
+    if (cat) {
+      cat.isOpen = !cat.isOpen;
+      renderAll();
+    }
+  }
+
+  function removeCategory(catId) {
+    captureSnapshot();
+    categories = categories.filter(c => c.id !== catId);
+    renderAll();
+  }
+
+  function addTargetToCategory(catId) {
+    const cat = categories.find(c => c.id === catId);
+    if (cat) {
+      captureSnapshot();
+      cat.isOpen = true;
+      const isBehavior = cat.name.toLowerCase().includes("behavior reduction");
+      cat.items.push({
+        id: nextItemId++,
+        goal: cat.name,
+        title: isBehavior ? "New Target Behavior" : `New ${cat.name.replace(/ Goals$/i, "")} Target`,
+        type: isBehavior ? "behavior_reduction" : "trials",
+        hasDuration: false,
+        durationMin: 0,
+        durationSec: 0,
+        frequency: 0,
+        bipStatus: "was not",
+        reactiveCount: 0,
+        respondedCount: 0,
+        bipDescription: isBehavior
+          ? "A Behavior Intervention Plan (BIP) {bipStatus} implemented. Reactive strategies in the BIP were implemented {reactiveCount} times to address each instance of the behavior that consisted of re-direction, minimizing attention given, and prompting child to functionally communicate. The child responded to the reactive strategies by engaging in a different activity and functionally communicating needs {respondedCount} times."
+          : "",
+        trials: [],
+        steps: []
+      });
+      renderAll();
+    }
+  }
+
+  function removeTarget(catId, itemId) {
+    const cat = categories.find(c => c.id === catId);
+    if (cat) {
+      captureSnapshot();
+      cat.items = cat.items.filter(i => i.id !== itemId);
+      renderAll();
+    }
+  }
+
+  function updateTitle(catId, itemId, newTitle) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) {
+      item.title = newTitle;
+      persistState();
+    }
+  }
+
+  function recordTrial(catId, itemId, mark) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) {
+      captureSnapshot();
+      item.trials.push(mark);
+      renderAll();
+    }
+  }
+
+  function toggleTrial(catId, itemId, index) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item && index < item.trials.length) {
+      captureSnapshot();
+      item.trials[index] = item.trials[index] === "+" ? "-" : "+";
+      renderAll();
+    }
+  }
+
+  function setStepStatus(catId, itemId, stepIdx, mark) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item && item.steps[stepIdx]) {
+      captureSnapshot();
+      item.steps[stepIdx].status = item.steps[stepIdx].status === mark ? null : mark;
+      renderAll();
+    }
+  }
+
+  function incrementFrequency(catId, itemId) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) {
+      captureSnapshot();
+      item.frequency = (parseInt(item.frequency, 10) || 0) + 1;
+      renderAll();
+    }
+  }
+
+  function updateBehaviorField(catId, itemId, field, value) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (!item) return;
+    captureSnapshot();
+    if (field === "bipStatus") {
+      item.bipStatus = value;
+    } else {
+      item[field] = Math.max(0, parseInt(value, 10) || 0);
+    }
+    renderAll();
+  }
+
+  function formatBipNarrative(item) {
+    return item.bipDescription
+      .replace("{bipStatus}", item.bipStatus)
+      .replace("{reactiveCount}", item.reactiveCount)
+      .replace("{respondedCount}", item.respondedCount);
+  }
+
+  function undoLast(catId, itemId) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item && item.trials.length > 0) {
+      captureSnapshot();
+      item.trials.pop();
+      renderAll();
+    }
+  }
+
+  function resetItem(catId, itemId) {
+    const cat = categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (item) {
+      captureSnapshot();
+      if (item.type === "task_analysis") {
+        item.steps.forEach(s => s.status = null);
+      } else if (item.type === "behavior_reduction") {
+        item.durationMin = 0;
+        item.durationSec = 0;
+        item.frequency = 0;
+        item.bipStatus = "was not";
+        item.reactiveCount = 0;
+        item.respondedCount = 0;
+      } else {
+        item.trials = [];
+      }
+      renderAll();
+    }
+  }
+
+  function resetAll() {
+    captureSnapshot();
+    categories = buildInitialCategories();
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    renderAll();
+    const btn = document.getElementById("reset-all-btn");
+    if (btn) {
+      const prevText = btn.textContent;
+      btn.textContent = "Reset Done";
+      setTimeout(() => { btn.textContent = prevText; }, 1400);
+    }
+  }
+
+  function copySummary() {
+    const client = document.getElementById("meta-client")?.value || "Michael Crippen III";
+    const dt = document.getElementById("meta-datetime")?.value || "";
+    const rbtSig = document.getElementById("sig-rbt-label")?.value || "Javohir Tohirov, RBT / BT";
+    const bcbaSig = document.getElementById("sig-bcba-label")?.value || "Tzarina Maratita, BCBA, LBA";
+    const lines = [`${client} (${dt})`];
+
+    categories.forEach(cat => {
+      lines.push(`[${cat.name}]`);
+      cat.items.forEach((item, idx) => {
+        if (item.type === "task_analysis") {
+          const recorded = item.steps.filter(s => s.status !== null);
+          const plus = recorded.filter(s => s.status === "+").length;
+          const pct = recorded.length === 0 ? 0 : Math.floor((plus / recorded.length) * 100);
+          lines.push(`  ${idx + 1}. ${item.title}: ${pct}% (${plus}/${recorded.length} steps)`);
+        } else if (item.type === "behavior_reduction") {
+          const durStr = item.hasDuration ? `Duration: ${item.durationMin} min ${item.durationSec} sec | ` : "";
+          lines.push(`  ${idx + 1}. Target Behavior: ${item.title} — ${durStr}Frequency: ${item.frequency} | ${formatBipNarrative(item)}`);
+        } else {
+          const plus = item.trials.filter(t => t === "+").length;
+          const minus = item.trials.filter(t => t === "-").length;
+          const total = item.trials.length;
+          const pct = total === 0 ? 0 : Math.floor((plus / total) * 100);
+          lines.push(`  ${idx + 1}. ${item.title}: ${pct}% (${plus}+ / ${minus}-, ${total} trials)`);
+        }
+      });
+    });
+
+    lines.push(`Signatures: ${rbtSig} | ${bcbaSig}`);
+
+    navigator.clipboard.writeText(lines.join("\n")).then(() => {
+      const btn = document.getElementById("copy-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy Summary"; }, 1800);
+    });
+  }
+
+  function renderQuickNav() {
+    const nav = document.getElementById("quick-nav");
+    if (!nav) return;
+    nav.innerHTML = `<span class="quick-nav-label">Jump to Category:</span>`;
+    categories.forEach(cat => {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "jump-pill";
+      pill.textContent = cat.name;
+      pill.onclick = () => jumpToCategory(cat.id);
+      nav.appendChild(pill);
+    });
+  }
+
+  function renderAll() {
+    renderQuickNav();
+    const container = document.getElementById("categories-container");
+    container.innerHTML = "";
+
+    if (categories.length === 0) {
+      container.innerHTML = `<div class="empty-state">All goal categories have been removed. Click <strong>Undo</strong> or <strong>Reset All</strong> to restore them.</div>`;
+      persistState();
+      updateUndoButtonState();
+      return;
+    }
+
+    categories.forEach(cat => {
+      const section = document.createElement("div");
+      section.className = "category-section";
+      section.id = `cat-section-${cat.id}`;
+
+      const header = document.createElement("div");
+      header.className = "category-header";
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "category-title-wrap";
+
+      const dropdownBtn = document.createElement("button");
+      dropdownBtn.type = "button";
+      dropdownBtn.className = "btn-dropdown";
+      dropdownBtn.innerHTML = `${cat.isOpen ? "&#9660;" : "&#9654;"} ${cat.isOpen ? "Collapse" : "Expand"}`;
+      dropdownBtn.onclick = () => toggleCategory(cat.id);
+
+      const catHeading = document.createElement("h2");
+      catHeading.className = "category-name";
+      catHeading.textContent = cat.name;
+
+      const badge = document.createElement("span");
+      badge.className = "category-badge";
+      badge.textContent = `${cat.items.length} ${cat.items.length === 1 ? "target" : "targets"}`;
+
+      titleWrap.appendChild(dropdownBtn);
+      titleWrap.appendChild(catHeading);
+      titleWrap.appendChild(badge);
+
+      const actions = document.createElement("div");
+      actions.className = "category-actions";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn-add-target";
+      addBtn.textContent = "+ Add Target";
+      addBtn.onclick = () => addTargetToCategory(cat.id);
+
+      const removeCatBtn = document.createElement("button");
+      removeCatBtn.type = "button";
+      removeCatBtn.className = "btn-remove-category";
+      removeCatBtn.textContent = "Remove Category";
+      removeCatBtn.onclick = () => removeCategory(cat.id);
+
+      actions.appendChild(addBtn);
+      actions.appendChild(removeCatBtn);
+
+      header.appendChild(titleWrap);
+      header.appendChild(actions);
+      section.appendChild(header);
+
+      const body = document.createElement("div");
+      body.className = `category-body ${cat.isOpen ? "" : "collapsed"}`;
+
+      cat.items.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        if (item.goal) {
+          const goalBox = document.createElement("div");
+          goalBox.className = "goal-box";
+          goalBox.innerHTML = `<span class="goal-label">Goal Statement (${idx + 1} of ${cat.items.length} in ${cat.name})</span>${item.goal}`;
+          card.appendChild(goalBox);
+        }
+
+        const itemHeader = document.createElement("div");
+        itemHeader.className = "card-header";
+
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.className = "title-input";
+        titleInput.value = item.title;
+        titleInput.oninput = (e) => updateTitle(cat.id, item.id, e.target.value);
+
+        const delItemBtn = document.createElement("button");
+        delItemBtn.type = "button";
+        delItemBtn.className = "btn-delete-target";
+        delItemBtn.textContent = "Remove Target";
+        delItemBtn.onclick = () => removeTarget(cat.id, item.id);
+
+        itemHeader.appendChild(titleInput);
+        itemHeader.appendChild(delItemBtn);
+        card.appendChild(itemHeader);
+
+        if (item.type === "behavior_reduction") {
+          const panel = document.createElement("div");
+          panel.className = "behavior-panel";
+
+          const metricsRow = document.createElement("div");
+          metricsRow.className = "behavior-metrics-row";
+
+          if (item.hasDuration) {
+            metricsRow.innerHTML += `
+              <div class="metric-box">
+                <strong>Duration:</strong>
+                <input type="number" min="0" class="metric-input-sm" value="${item.durationMin}" onchange="updateBehaviorField(${cat.id}, ${item.id}, 'durationMin', this.value)" /> min
+                <input type="number" min="0" class="metric-input-sm" value="${item.durationSec}" onchange="updateBehaviorField(${cat.id}, ${item.id}, 'durationSec', this.value)" /> sec
+              </div>
+            `;
+          }
+
+          metricsRow.innerHTML += `
+            <div class="metric-box">
+              <strong>Frequency:</strong>
+              <input type="number" min="0" class="metric-input-sm" value="${item.frequency}" onchange="updateBehaviorField(${cat.id}, ${item.id}, 'frequency', this.value)" />
+              <button type="button" class="btn-freq-plus" onclick="incrementFrequency(${cat.id}, ${item.id})">+1 Occurrence</button>
+            </div>
+          `;
+          panel.appendChild(metricsRow);
+
+          const bipControls = document.createElement("div");
+          bipControls.className = "bip-inline-controls";
+          bipControls.innerHTML = `
+            <span>A Behavior Intervention Plan (BIP)</span>
+            <select class="bip-select" onchange="updateBehaviorField(${cat.id}, ${item.id}, 'bipStatus', this.value)">
+              <option value="was not" ${item.bipStatus === "was not" ? "selected" : ""}>was not</option>
+              <option value="was" ${item.bipStatus === "was" ? "selected" : ""}>was</option>
+            </select>
+            <span>implemented. Reactive strategies in the BIP were implemented</span>
+            <select class="bip-select" onchange="updateBehaviorField(${cat.id}, ${item.id}, 'reactiveCount', this.value)">
+              ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${item.reactiveCount === n ? "selected" : ""}>${n}</option>`).join("")}
+            </select>
+            <span>times; child responded</span>
+            <select class="bip-select" onchange="updateBehaviorField(${cat.id}, ${item.id}, 'respondedCount', this.value)">
+              ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${item.respondedCount === n ? "selected" : ""}>${n}</option>`).join("")}
+            </select>
+            <span>times.</span>
+          `;
+          panel.appendChild(bipControls);
+
+          const narrativePreview = document.createElement("div");
+          narrativePreview.className = "bip-narrative-preview";
+          narrativePreview.innerHTML = `<strong>BIP &amp; Reactive Strategy Summary:</strong> ${formatBipNarrative(item)}`;
+          panel.appendChild(narrativePreview);
+
+          card.appendChild(panel);
+
+          const footerActions = document.createElement("div");
+          footerActions.className = "footer-actions";
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "btn-reset";
+          resetBtn.textContent = "Reset Behavior Data";
+          resetBtn.onclick = () => resetItem(cat.id, item.id);
+          footerActions.appendChild(resetBtn);
+          card.appendChild(footerActions);
+
+        } else if (item.type === "task_analysis") {
+          const table = document.createElement("table");
+          table.className = "step-table";
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th style="width: 85px;">Step</th>
+                <th>Task Description</th>
+                <th style="width: 140px; text-align: center;">Score (+ / -)</th>
+              </tr>
+            </thead>
+          `;
+          const tbody = document.createElement("tbody");
+          item.steps.forEach((step, sIdx) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td style="font-weight: 600; color: #4b5563;">Step ${sIdx + 1}</td>
+              <td>${step.label}</td>
+              <td>
+                <div class="step-btn-group">
+                  <button type="button" class="step-btn ${step.status === '+' ? 'active-plus' : ''}" onclick="setStepStatus(${cat.id}, ${item.id}, ${sIdx}, '+')">+</button>
+                  <button type="button" class="step-btn ${step.status === '-' ? 'active-minus' : ''}" onclick="setStepStatus(${cat.id}, ${item.id}, ${sIdx}, '-')">-</button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+
+          const recorded = item.steps.filter(s => s.status !== null);
+          const correctCount = recorded.filter(s => s.status === "+").length;
+          const incorrectCount = recorded.filter(s => s.status === "-").length;
+          const total = recorded.length;
+          const pct = total === 0 ? 0 : Math.floor((correctCount / total) * 100);
+
+          const tfoot = document.createElement("tfoot");
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="3">
+                <div class="total-flex">
+                  <span>Total: ${pct}%</span>
+                  <span style="font-weight: 500; font-size: 0.95rem; color: #4b5563;">(${correctCount}+ / ${incorrectCount}- out of ${total} scored steps)</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          table.appendChild(tfoot);
+          card.appendChild(table);
+
+          const footerActions = document.createElement("div");
+          footerActions.className = "footer-actions";
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "btn-reset";
+          resetBtn.textContent = "Reset Steps";
+          resetBtn.onclick = () => resetItem(cat.id, item.id);
+          footerActions.appendChild(resetBtn);
+          card.appendChild(footerActions);
+        } else {
+          const controls = document.createElement("div");
+          controls.className = "controls";
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "btn-plus";
+          plusBtn.textContent = "+ Correct";
+          plusBtn.onclick = () => recordTrial(cat.id, item.id, "+");
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "btn-minus";
+          minusBtn.textContent = "- Incorrect";
+          minusBtn.onclick = () => recordTrial(cat.id, item.id, "-");
+
+          controls.appendChild(plusBtn);
+          controls.appendChild(minusBtn);
+          card.appendChild(controls);
+
+          const wrapper = document.createElement("div");
+          wrapper.className = "table-wrapper";
+
+          const table = document.createElement("table");
+          table.className = "trial-table";
+
+          const thead = document.createElement("thead");
+          const headRow = document.createElement("tr");
+          for (let i = 1; i <= COLS; i++) {
+            const th = document.createElement("th");
+            th.textContent = `Trial ${i}`;
+            headRow.appendChild(th);
+          }
+          thead.appendChild(headRow);
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          const totalRows = Math.max(MIN_ROWS, Math.ceil(item.trials.length / COLS));
+          for (let r = 0; r < totalRows; r++) {
+            const tr = document.createElement("tr");
+            for (let c = 0; c < COLS; c++) {
+              const idx = r * COLS + c;
+              const td = document.createElement("td");
+              td.className = "trial-cell";
+              if (idx < item.trials.length) {
+                const val = item.trials[idx];
+                td.textContent = val;
+                td.classList.add(val === "+" ? "mark-plus" : "mark-minus");
+                td.title = "Click to switch + / -";
+                td.onclick = () => toggleTrial(cat.id, item.id, idx);
+              }
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+          }
+          table.appendChild(tbody);
+
+          const correctCount = item.trials.filter(t => t === "+").length;
+          const incorrectCount = item.trials.filter(t => t === "-").length;
+          const total = item.trials.length;
+          const pct = total === 0 ? 0 : Math.floor((correctCount / total) * 100);
+
+          const tfoot = document.createElement("tfoot");
+          tfoot.innerHTML = `
+            <tr>
+              <td colspan="${COLS}">
+                <div class="total-flex">
+                  <span>Total: ${pct}%</span>
+                  <span style="font-weight: 500; font-size: 0.95rem; color: #4b5563;">(${correctCount}+ / ${incorrectCount}- out of ${total} trials)</span>
+                </div>
+              </td>
+            </tr>
+          `;
+          table.appendChild(tfoot);
+
+          wrapper.appendChild(table);
+          card.appendChild(wrapper);
+
+          const footerActions = document.createElement("div");
+          footerActions.className = "footer-actions";
+
+          const undoBtn = document.createElement("button");
+          undoBtn.type = "button";
+          undoBtn.className = "btn-undo";
+          undoBtn.textContent = "Undo Last";
+          undoBtn.onclick = () => undoLast(cat.id, item.id);
+
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "btn-reset";
+          resetBtn.textContent = "Reset";
+          resetBtn.onclick = () => resetItem(cat.id, item.id);
+
+          footerActions.appendChild(undoBtn);
+          footerActions.appendChild(resetBtn);
+          card.appendChild(footerActions);
+        }
+
+        body.appendChild(card);
+      });
+
+      section.appendChild(body);
+      container.appendChild(section);
+    });
+
+    persistState();
+    updateUndoButtonState();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    restoreState();
+    renderAll();
+    const resetAllBtn = document.getElementById("reset-all-btn");
+    if (resetAllBtn) {
+      resetAllBtn.addEventListener("click", resetAll);
+    }
+    const undoGlobalBtn = document.getElementById("undo-global-btn");
+    if (undoGlobalBtn) {
+      undoGlobalBtn.addEventListener("click", undoGlobalAction);
+    }
+  });
+</script>
+
+</body>
+</html>
